@@ -58,8 +58,14 @@ nav .container {
     transition: color 0.3s;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active {
     color: #ffd700;
+}
+
+/* keep nav-link targets clear of the sticky header; script.js sets --header-height */
+section[id] {
+    scroll-margin-top: var(--header-height, 70px);
 }
 
 /* Hero Section */
