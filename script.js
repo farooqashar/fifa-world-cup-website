@@ -1,12 +1,21 @@
+// Match the sections' scroll-margin-top to the sticky header, which wraps to more lines on small screens
+const header = document.querySelector('header');
+function setHeaderHeight() {
+    document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+}
+setHeaderHeight();
+window.addEventListener('resize', setHeaderHeight);
+
 // Smooth scrolling for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
         if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
+            // offsetTop ignores the fade-in translateY, which would otherwise push the stop 30px too far
+            window.scrollTo({
+                top: target.offsetTop - header.offsetHeight,
+                behavior: 'smooth'
             });
         }
     });
@@ -85,9 +94,6 @@ window.addEventListener('scroll', () => {
     });
 
     navLinks.forEach(link => {
-        link.style.color = 'white';
-        if (link.getAttribute('href') === `#${current}`) {
-            link.style.color = '#ffd700';
-        }
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
     });
 });
