@@ -22,7 +22,7 @@ HTML, CSS, vanilla JavaScript. No build step or dependencies.
 Open `index.html` in a browser, or serve the folder:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 # then open http://localhost:8000
 ```
 
