@@ -387,6 +387,21 @@ footer p {
 
 /* Responsive Design */
 @media (max-width: 768px) {
+    header {
+        padding: 0.75rem 0;
+    }
+
+    nav .container {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 1rem;
+    }
+
+    .logo h1 {
+        font-size: 1.2rem;
+        white-space: nowrap;
+    }
+
     .nav-links {
         gap: 0;
         font-size: 0.9rem;
@@ -420,5 +435,11 @@ footer p {
     .winners-grid,
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-content h2 {
+        animation: none;
     }
 }

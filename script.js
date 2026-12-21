@@ -1,3 +1,5 @@
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // Match the sections' scroll-margin-top to the sticky header, which wraps to more lines on small screens
 const header = document.querySelector('header');
 function setHeaderHeight() {
@@ -15,34 +17,32 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             // offsetTop ignores the fade-in translateY, which would otherwise push the stop 30px too far
             window.scrollTo({
                 top: target.offsetTop - header.offsetHeight,
-                behavior: 'smooth'
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
             });
         }
     });
 });
 
 // Add animation on scroll
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -100px 0px'
-};
+if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0 });
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
+    // Observe all sections
+    document.querySelectorAll('section').forEach(section => {
+        section.style.opacity = '0';
+        section.style.transform = 'translateY(30px)';
+        section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(section);
     });
-}, observerOptions);
-
-// Observe all sections
-document.querySelectorAll('section').forEach(section => {
-    section.style.opacity = '0';
-    section.style.transform = 'translateY(30px)';
-    section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(section);
-});
+}
 
 // Counter animation for stats
 function animateCounter(element, target, duration = 2000) {
@@ -61,22 +61,24 @@ function animateCounter(element, target, duration = 2000) {
 }
 
 // Trigger counter animation when hero section is visible
-const heroObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const statBoxes = entry.target.querySelectorAll('.stat-box h3');
-            statBoxes.forEach(box => {
-                const target = parseInt(box.textContent);
-                animateCounter(box, target);
-            });
-            heroObserver.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.5 });
+if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const heroObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const statBoxes = entry.target.querySelectorAll('.stat-box h3');
+                statBoxes.forEach(box => {
+                    const target = parseInt(box.textContent, 10);
+                    animateCounter(box, target);
+                });
+                heroObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0 });
 
-const heroSection = document.querySelector('.hero');
-if (heroSection) {
-    heroObserver.observe(heroSection);
+    const heroSection = document.querySelector('.hero');
+    if (heroSection) {
+        heroObserver.observe(heroSection);
+    }
 }
 
 // Add active state to navigation
