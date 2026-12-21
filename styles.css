@@ -405,7 +405,7 @@ footer p {
     .nav-links {
         flex-wrap: wrap;
         justify-content: center;
-        gap: 0;
+        gap: 24px 0;
         font-size: 0.9rem;
     }
 
